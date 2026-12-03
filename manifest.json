@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Bladdy",
+  "version": "0.2.0",
+  "description": "A gentle, private restroom reminder for people who sit and work. Soft popups, no nagging, everything stays on your device.",
+  "minimum_chrome_version": "110",
+  "icons": {
+    "16": "icons/icon-light-16.png",
+    "48": "icons/icon-light-48.png",
+    "128": "icons/icon-light-128.png"
+  },
+  "action": {
+    "default_title": "Bladdy",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-light-16.png",
+      "48": "icons/icon-light-48.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["alarms", "storage", "notifications", "idle", "scripting"],
+  "host_permissions": ["http://*/*", "https://*/*"]
+}
