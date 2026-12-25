@@ -37,18 +37,24 @@
     ]
   };
 
+  // The extension's own copy of Vazirmatn, under a private name so the page's fonts are untouched.
+  try {
+    const face = new FontFace('HC Vazirmatn', `url("${chrome.runtime.getURL('fonts/vazirmatn.woff2')}")`, { weight: '100 900' });
+    face.load().then((f) => document.fonts.add(f)).catch(() => {});
+  } catch (e) { /* the system font is used instead */ }
+
   const CSS = `
     :host { all: initial; }
     .wrap { position: fixed; bottom: 20px; width: min(340px, calc(100vw - 40px)); z-index: 2147483647;
-      font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    .card { --bg:#F3F9FE; --bd:#CFE5F7; --tx:#14364F; --sub:#3D6784; --ic:#E3F1FC; --c1:#6BB7EA; --c2:#2B7BC9;
-      --pbg:#FBDDE8; --ptx:#6B1F42; --sbd:#9CC4E4; --stx:#1B5E96; --track:#CFE5F7; --hand:#14364F;
+      font-family: 'HC Vazirmatn', Vazirmatn, Tahoma, sans-serif; }
+    .card { --bg:#ffffff; --bd:#d9dbd6; --tx:#30342f; --sub:#666b66; --ic:#e3e7e1; --c1:#6f8271; --c2:#fdfdfb;
+      --pbg:#56675a; --ptx:#fff; --sbd:#b9c0b8; --stx:#4b5c4f; --track:#e3e7e1; --hand:#fdfdfb;
       box-sizing: border-box; padding: 18px 18px 0; background: var(--bg); border: 1px solid var(--bd);
-      border-radius: 20px; overflow: hidden; color: var(--tx); box-shadow: 0 8px 28px rgba(20,54,79,.18);
+      border-radius: 20px; overflow: hidden; color: var(--tx); box-shadow: 0 8px 28px rgba(48,52,47,.2);
       opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
     @media (prefers-color-scheme: dark) {
-      .card { --bg:#16212D; --bd:#27425A; --tx:#E4F3FD; --sub:#A9C8DF; --ic:#1F3446; --c1:#8FCBF2; --c2:#C6EBFC;
-        --pbg:#4A2A38; --ptx:#FBD3E3; --sbd:#3C6585; --stx:#9FD0F2; --track:#27425A; --hand:#0D141B;
+      .card { --bg:#2a2e2a; --bd:#3e443e; --tx:#ecefea; --sub:#a9b0a8; --ic:#353b35; --c1:#9db3a0; --c2:#2a2e2a;
+        --pbg:#a9bfac; --ptx:#1c211d; --sbd:#566057; --stx:#b9ccbb; --track:#3e443e; --hand:#2a2e2a;
         box-shadow: 0 8px 28px rgba(0,0,0,.45); }
     }
     .card.in { opacity: 1; transform: none; }
@@ -65,7 +71,7 @@
     .btns { display: flex; flex-direction: column; gap: 8px; }
     .row2 { display: flex; gap: 8px; }
     button { font-family: inherit; cursor: pointer; height: 44px; border-radius: 12px; font-size: 14px; }
-    button:focus-visible { outline: 2px solid var(--c2); outline-offset: 2px; }
+    button:focus-visible { outline: 2px solid var(--stx); outline-offset: 2px; }
     .primary { width: 100%; border: 0; background: var(--pbg); color: var(--ptx); font-size: 15px; font-weight: 700; }
     .ghost { flex: 1; border: 1px solid var(--sbd); background: transparent; color: var(--stx); }
     .track { margin: 16px -18px 0; height: 3px; background: var(--track); }
@@ -179,6 +185,7 @@
       card.classList.remove('in');
       card.classList.add('out');
       setTimeout(() => host.remove(), 500);
+      if (p.sample) return; // trying the popup out is not counted
       try {
         chrome.runtime.sendMessage({ type: 'action', id: p.id, action });
       } catch (e) {

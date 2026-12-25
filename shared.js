@@ -7,6 +7,7 @@ export const REMINDERS = {
 
 export const STRINGS = {
   fa: {
+    app: 'مثانهٔ من',
     tagline: 'یادآور مهربان برای بدنت',
     name_bladder: 'استراحت دستشویی',
     name_water: 'آب',
@@ -38,7 +39,7 @@ export const STRINGS = {
     pause_tomorrow: 'تا فردا ساکت',
     settings: 'تنظیمات',
     // options
-    opt_title: 'تنظیمات Bladdy',
+    opt_title: 'تنظیمات مثانهٔ من',
     general: 'عمومی',
     language: 'زبان',
     sound: 'صدای ملایم',
@@ -59,10 +60,11 @@ export const STRINGS = {
     vitamin_label: 'نام مکمل (اختیاری)',
     test: 'نمایش نمونه',
     saved: 'ذخیره شد',
-    privacy: 'همه‌چیز فقط روی این دستگاه می‌ماند. Bladdy محتوای صفحه‌ها را نمی‌خواند و هیچ داده‌ای جایی نمی‌فرستد. دسترسی به سایت‌ها فقط برای نشان دادن پاپ‌آپ روی تب فعال لازم است. این برنامه توصیه‌ی پزشکی نمی‌کند و جای مشورت با پزشک را نمی‌گیرد.',
+    privacy: 'همه‌چیز فقط روی این دستگاه می‌ماند. مثانهٔ من محتوای صفحه‌ها را نمی‌خواند و هیچ داده‌ای جایی نمی‌فرستد. دسترسی به سایت‌ها فقط برای نشان دادن پاپ‌آپ روی تب فعال لازم است. این برنامه توصیه‌ی پزشکی نمی‌کند و جای مشورت با پزشک را نمی‌گیرد.',
     day_names: ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش']
   },
   en: {
+    app: 'My Bladder',
     tagline: 'A gentle reminder for your body',
     name_bladder: 'Restroom break',
     name_water: 'Water',
@@ -92,7 +94,7 @@ export const STRINGS = {
     pause_60: 'Quiet for 1 hour',
     pause_tomorrow: 'Quiet until tomorrow',
     settings: 'Settings',
-    opt_title: 'Bladdy settings',
+    opt_title: 'My Bladder settings',
     general: 'General',
     language: 'Language',
     sound: 'Soft sound',
@@ -113,18 +115,14 @@ export const STRINGS = {
     vitamin_label: 'Supplement name (optional)',
     test: 'Show a sample',
     saved: 'Saved',
-    privacy: 'Everything stays on this device. Bladdy never reads page content and never sends data anywhere. Site access is only needed to show the popup on your active tab. This extension gives no medical advice and does not replace talking to a doctor.',
+    privacy: 'Everything stays on this device. My Bladder never reads page content and never sends data anywhere. Site access is only needed to show the popup on your active tab. This extension gives no medical advice and does not replace talking to a doctor.',
     day_names: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
   }
 };
 
+// The café speaks Persian; English is one click away in the settings.
 export function defaultLang() {
-  try {
-    const l = (chrome.i18n.getUILanguage() || navigator.language || 'en').toLowerCase();
-    return l.startsWith('fa') ? 'fa' : 'en';
-  } catch (e) {
-    return 'en';
-  }
+  return 'fa';
 }
 
 export function defaultSettings() {
@@ -201,7 +199,7 @@ export function digits(n, lang) {
 export function buildPayload(id, s) {
   const lang = s.lang;
   const r = s.reminders[id];
-  let title = 'Bladdy';
+  let title = t(lang, 'app');
   let body = '';
   let icon = REMINDERS[id].icon;
   if (id === 'bladder') {

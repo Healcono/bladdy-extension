@@ -45,17 +45,17 @@ async function render() {
     tomorrow.setDate(tomorrow.getDate() + 1);
     const [hh, mm] = s.workStart.split(':').map(Number);
     tomorrow.setHours(hh, mm, 0, 0);
-    pauseBlock = [
+    pauseBlock = h('div', { class: 'pauses' },
       h('button', { type: 'button', onclick: () => sendPause(Date.now() + 30 * 60000) }, t(lang, 'pause_30')),
       h('button', { type: 'button', onclick: () => sendPause(Date.now() + 60 * 60000) }, t(lang, 'pause_60')),
       h('button', { type: 'button', onclick: () => sendPause(tomorrow.getTime()) }, t(lang, 'pause_tomorrow'))
-    ];
+    );
   }
 
   app.replaceChildren(
     h('div', { class: 'brand' },
-      h('img', { src: 'icons/icon-light-48.png', alt: '' }),
-      h('div', {}, h('b', {}, 'Bladdy'), h('span', { class: 'sub' }, t(lang, 'tagline')))
+      h('img', { src: 'cup.svg', alt: '' }),
+      h('div', {}, h('b', {}, t(lang, 'app')), h('span', { class: 'sub' }, t(lang, 'tagline')))
     ),
     h('div', { class: 'card' },
       h('h2', {}, t(lang, 'today')),

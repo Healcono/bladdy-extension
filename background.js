@@ -9,7 +9,7 @@ import {
   buildPayload
 } from './shared.js';
 
-const ICON = 'icons/icon-light-128.png';
+const ICON = 'icons/icon-128.png';
 const handledNotifications = new Set();
 
 // ---------- scheduling ----------
@@ -83,7 +83,9 @@ function minutesOf(hhmm) {
 function inWorkHours(s, now) {
   if (!s.days.includes(now.getDay())) return false;
   const cur = now.getHours() * 60 + now.getMinutes();
-  return cur >= minutesOf(s.workStart) && cur <= minutesOf(s.workEnd);
+  const from = minutesOf(s.workStart), to = minutesOf(s.workEnd);
+  // An end before the start means a night shift that runs past midnight.
+  return from <= to ? cur >= from && cur <= to : cur >= from || cur <= to;
 }
 
 async function maybeShow(id, isRetry) {
@@ -114,9 +116,9 @@ async function maybeShow(id, isRetry) {
 
 // ---------- delivery ----------
 
-async function deliver(id, settings) {
+async function deliver(id, settings, sample = false) {
   const s = settings || (await getSettings());
-  const payload = buildPayload(id, s);
+  const payload = { ...buildPayload(id, s), sample };
   try {
     const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     const tab = tabs[0];
@@ -129,10 +131,10 @@ async function deliver(id, settings) {
     // fall through to a system notification
   }
   const text = payload.body || payload.title;
-  chrome.notifications.create('n:' + id + ':' + Date.now(), {
+  chrome.notifications.create('n:' + id + ':' + Date.now() + (sample ? ':t' : ''), {
     type: 'basic',
     iconUrl: ICON,
-    title: payload.body ? payload.title : 'Bladdy',
+    title: payload.title,
     message: text,
     buttons: [{ title: payload.buttons.done }, { title: payload.buttons.snooze }]
   });
@@ -207,7 +209,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     if (msg.type === 'action') await handleAction(msg.id, msg.action);
-    else if (msg.type === 'test') await deliver(msg.id);
+    else if (msg.type === 'test') await deliver(msg.id, null, true);
     else if (msg.type === 'pause') {
       const st = await getState();
       st.pausedUntil = msg.until || 0;
@@ -221,6 +223,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 chrome.notifications.onButtonClicked.addListener(async (nid, index) => {
   const id = nid.split(':')[1];
   handledNotifications.add(nid);
+  if (nid.endsWith(':t')) return void chrome.notifications.clear(nid); // a sample is not counted
   await handleAction(id, index === 0 ? 'done' : 'snooze');
   chrome.notifications.clear(nid);
 });
@@ -230,12 +233,16 @@ chrome.notifications.onClosed.addListener(async (nid, byUser) => {
     handledNotifications.delete(nid);
     return;
   }
+  if (nid.endsWith(':t')) return;
   const id = nid.split(':')[1];
   await handleAction(id, byUser ? 'skip' : 'timeout');
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes.settings) scheduleAll();
+  if (area !== 'local' || !changes.settings) return;
+  // Restart the timer only when the timing itself changed, not for language, sound and so on.
+  const timing = (s) => s ? JSON.stringify(Object.entries(s.reminders).map(([k, r]) => [k, r.enabled, r.interval, r.time])) : '';
+  if (timing(changes.settings.oldValue) !== timing(changes.settings.newValue)) scheduleAll();
 });
 
 chrome.runtime.onInstalled.addListener(async (details) => {
