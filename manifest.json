@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bladdy",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A gentle, private restroom reminder for people who sit and work. Soft popups, no nagging, everything stays on your device.",
   "minimum_chrome_version": "110",
   "icons": {
