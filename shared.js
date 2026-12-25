@@ -27,6 +27,7 @@ export const STRINGS = {
     done_water: 'خوردم',
     done_vitamin: 'خوردم',
     snooze: '{n} دقیقه بعد',
+    click_note: 'برای ثبت «{done}» روی همین اعلان بزنید.',
     skip: 'الان نه',
     // popup
     today: 'امروز',
@@ -84,6 +85,7 @@ export const STRINGS = {
     done_water: 'Drank',
     done_vitamin: 'Taken',
     snooze: 'In {n} min',
+    click_note: 'Click this notification for “{done}”.',
     skip: 'Not now',
     today: 'Today',
     nothing_yet: 'Nothing logged yet.',

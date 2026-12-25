@@ -6,10 +6,13 @@ import {
   getStats,
   saveStats,
   dayKey,
-  buildPayload
+  buildPayload,
+  t
 } from './shared.js';
 
 const ICON = 'icons/icon-128.png';
+// Firefox has no buttons on notifications; there, clicking the notification itself answers it.
+const FIREFOX = navigator.userAgent.includes('Firefox/');
 const handledNotifications = new Set();
 
 // ---------- scheduling ----------
@@ -131,13 +134,10 @@ async function deliver(id, settings, sample = false) {
     // fall through to a system notification
   }
   const text = payload.body || payload.title;
-  chrome.notifications.create('n:' + id + ':' + Date.now() + (sample ? ':t' : ''), {
-    type: 'basic',
-    iconUrl: ICON,
-    title: payload.title,
-    message: text,
-    buttons: [{ title: payload.buttons.done }, { title: payload.buttons.snooze }]
-  });
+  const info = { type: 'basic', iconUrl: ICON, title: payload.title, message: text };
+  if (FIREFOX) info.message += '\n' + t(s.lang, 'click_note', { done: payload.buttons.done });
+  else info.buttons = [{ title: payload.buttons.done }, { title: payload.buttons.snooze }];
+  chrome.notifications.create('n:' + id + ':' + Date.now() + (sample ? ':t' : ''), info);
 }
 
 // ---------- user responses ----------
@@ -220,11 +220,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return true;
 });
 
-chrome.notifications.onButtonClicked.addListener(async (nid, index) => {
+chrome.notifications.onButtonClicked?.addListener(async (nid, index) => {
   const id = nid.split(':')[1];
   handledNotifications.add(nid);
   if (nid.endsWith(':t')) return void chrome.notifications.clear(nid); // a sample is not counted
   await handleAction(id, index === 0 ? 'done' : 'snooze');
+  chrome.notifications.clear(nid);
+});
+
+if (FIREFOX) chrome.notifications.onClicked.addListener(async (nid) => {
+  handledNotifications.add(nid);
+  if (!nid.endsWith(':t')) await handleAction(nid.split(':')[1], 'done');
   chrome.notifications.clear(nid);
 });
 
